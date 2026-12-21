@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import Link from "next/link";
+import { connection } from "next/server";
 import { ArrowUpRight, QrCode, Send, ShieldCheck, Store } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,17 +8,78 @@ import { PlexusBackground } from "@/components/PlexusBackground";
 import { getApps } from "@/lib/apps";
 import { telegramUrl, currency } from "@/lib/config";
 
-export const instant = false;
-
 const highlights = [
   { icon: QrCode, label: "QR Payment" },
   { icon: ShieldCheck, label: "Proof Verification" },
   { icon: Send, label: "Telegram Support" },
 ];
 
-export default async function Home() {
+async function AppsSection() {
+  await connection();
   const apps = await getApps();
 
+  return (
+    <section className="relative z-10 border-t border-white/10 bg-card/55 backdrop-blur-sm">
+      <div className="mx-auto max-w-6xl px-5 py-12 sm:px-6 sm:py-16">
+        <div className="mb-6 flex items-center justify-between">
+          <h2 className="font-heading text-xs font-medium uppercase tracking-[0.2em] text-[#9AA3B2] sm:text-sm">
+            Available Apps
+          </h2>
+          <span className="text-xs text-muted-foreground">{apps.length} products</span>
+        </div>
+
+        <div className="grid gap-5 md:grid-cols-3">
+          {apps.map((app, index) => (
+            <Card
+              key={app.id}
+              className="group relative flex flex-col overflow-hidden border-white/10 bg-[#1E2230]/85 transition hover:border-[#FF5F21]/35"
+            >
+              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#539DB6]/60 to-transparent" />
+              <CardHeader className="pb-2">
+                <div className="mb-3 flex items-center justify-between">
+                  <span className="rounded-md border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[10px] font-medium tracking-widest text-[#7CC2D8]">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-emerald-400/80">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                    Available
+                  </span>
+                </div>
+                <CardTitle className="font-heading text-xl tracking-tight">
+                  {app.name}
+                </CardTitle>
+                <p className="text-sm text-[#9AA3B2]">{app.tagline}</p>
+              </CardHeader>
+              <CardContent className="flex flex-1 flex-col justify-between gap-6 pt-2">
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {app.description}
+                </p>
+                <div className="space-y-4">
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#539DB6]">
+                      {currency}
+                    </span>
+                    <span className="font-heading text-2xl font-semibold text-white">
+                      {app.price.toLocaleString()}
+                    </span>
+                  </div>
+                  <Link
+                    href={`/checkout/${app.id}`}
+                    className="inline-flex w-full items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 group-hover:shadow-[0_0_24px_rgba(255,95,33,0.28)]"
+                  >
+                    Buy <ArrowUpRight className="ml-1 h-4 w-4" />
+                  </Link>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default function Home() {
   return (
     <main className="relative min-h-screen overflow-hidden bg-background text-foreground">
       <PlexusBackground />
@@ -91,63 +154,15 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="relative z-10 border-t border-white/10 bg-card/55 backdrop-blur-sm">
-        <div className="mx-auto max-w-6xl px-5 py-12 sm:px-6 sm:py-16">
-          <div className="mb-6 flex items-center justify-between">
-            <h2 className="font-heading text-xs font-medium uppercase tracking-[0.2em] text-[#9AA3B2] sm:text-sm">
-              Available Apps
-            </h2>
-            <span className="text-xs text-muted-foreground">{apps.length} products</span>
+      <Suspense
+        fallback={
+          <div className="relative z-10 border-t border-white/10 py-16 text-center text-sm text-muted-foreground">
+            Loading apps...
           </div>
-
-          <div className="grid gap-5 md:grid-cols-3">
-            {apps.map((app, index) => (
-              <Card
-                key={app.id}
-                className="group relative flex flex-col overflow-hidden border-white/10 bg-[#1E2230]/85 transition hover:border-[#FF5F21]/35"
-              >
-                <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#539DB6]/60 to-transparent" />
-                <CardHeader className="pb-2">
-                  <div className="mb-3 flex items-center justify-between">
-                    <span className="rounded-md border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[10px] font-medium tracking-widest text-[#7CC2D8]">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-emerald-400/80">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                      Available
-                    </span>
-                  </div>
-                  <CardTitle className="font-heading text-xl tracking-tight">
-                    {app.name}
-                  </CardTitle>
-                  <p className="text-sm text-[#9AA3B2]">{app.tagline}</p>
-                </CardHeader>
-                <CardContent className="flex flex-1 flex-col justify-between gap-6 pt-2">
-                  <p className="text-sm leading-relaxed text-muted-foreground">
-                    {app.description}
-                  </p>
-                  <div className="space-y-4">
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#539DB6]">
-                        {currency}
-                      </span>
-                      <span className="font-heading text-2xl font-semibold text-white">
-                        {app.price.toLocaleString()}
-                      </span>
-                    </div>
-                    <Link
-                      href={`/checkout/${app.id}`}
-                      className="inline-flex w-full items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 group-hover:shadow-[0_0_24px_rgba(255,95,33,0.28)]"
-                    >
-                      Buy <ArrowUpRight className="ml-1 h-4 w-4" />
-                    </Link>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
+        }
+      >
+        <AppsSection />
+      </Suspense>
 
       <footer className="relative z-10 border-t border-white/10">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
