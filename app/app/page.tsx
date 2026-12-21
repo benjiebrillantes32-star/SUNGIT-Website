@@ -5,6 +5,7 @@ import { ArrowUpRight, Check, QrCode, Send, ShieldCheck, Store } from "lucide-re
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlexusBackground } from "@/components/PlexusBackground";
+import { VisitorCounter } from "@/components/VisitorCounter";
 import { getApps } from "@/lib/apps";
 import { telegramUrl, currency } from "@/lib/config";
 
@@ -23,7 +24,6 @@ function splitFeatures(description: string): string[] {
 
 function featureTone(item: string, index: number): string {
   const up = item.toUpperCase();
-
   if (
     up.includes("BYPASS") ||
     up.includes("VIP") ||
@@ -35,7 +35,6 @@ function featureTone(item: string, index: number): string {
   ) {
     return "border-[#FF5F21]/35 bg-[#FF5F21]/10 text-[#FFB38A]";
   }
-
   if (
     up.includes("WORKING") ||
     up.includes("CANARY") ||
@@ -46,7 +45,6 @@ function featureTone(item: string, index: number): string {
   ) {
     return "border-[#539DB6]/35 bg-[#539DB6]/10 text-[#9ED6E6]";
   }
-
   return index % 2 === 0
     ? "border-[#539DB6]/35 bg-[#539DB6]/10 text-[#9ED6E6]"
     : "border-[#FF5F21]/35 bg-[#FF5F21]/10 text-[#FFB38A]";
@@ -54,7 +52,6 @@ function featureTone(item: string, index: number): string {
 
 function FeatureList({ description }: { description: string }) {
   const items = splitFeatures(description);
-
   if (items.length <= 1) {
     return (
       <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
@@ -62,7 +59,6 @@ function FeatureList({ description }: { description: string }) {
       </p>
     );
   }
-
   return (
     <div className="flex flex-wrap gap-2">
       {items.map((item, i) => (
@@ -196,13 +192,16 @@ export default function Home() {
       </header>
 
       <section className="relative z-10 mx-auto max-w-6xl px-5 pt-16 pb-14 sm:px-6 sm:pt-24 sm:pb-20">
-        <Badge
-          variant="outline"
-          className="mb-6 gap-2 border-white/10 bg-white/[0.03] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#9AA3B2]"
-        >
-          <span className="h-1.5 w-1.5 rounded-full bg-[#FF5F21] shadow-[0_0_8px_#FF5F21]" />
-          Premium Apps
-        </Badge>
+        <div className="mb-6 flex flex-wrap items-center gap-3">
+          <Badge
+            variant="outline"
+            className="gap-2 border-white/10 bg-white/[0.03] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#9AA3B2]"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-[#FF5F21] shadow-[0_0_8px_#FF5F21]" />
+            Premium Apps
+          </Badge>
+          <VisitorCounter />
+        </div>
 
         <h1 className="font-heading max-w-4xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
           Practical apps.{" "}
