@@ -62,3 +62,9 @@ export async function recordHeartbeat(
     online: Object.keys(stats.online).length,
   };
 }
+
+export async function resetStats(): Promise<{ visits: number; online: number }> {
+  const clean: Stats = { visits: 0, online: {} };
+  await saveStats(clean);
+  return { visits: 0, online: 0 };
+}

@@ -1,5 +1,7 @@
 import { NextResponse, connection } from "next/server";
-import { getStats, countOnline, recordHeartbeat } from "@/lib/stats";
+import { getStats, countOnline, recordHeartbeat, resetStats } from "@/lib/stats";
+
+const ADMIN_KEY = process.env.ADMIN_KEY || "sungit-admin";
 
 export async function GET() {
   await connection();
@@ -22,4 +24,13 @@ export async function POST(request: Request) {
   }
   const result = await recordHeartbeat(visitorId, countVisit);
   return NextResponse.json(result);
+}
+
+export async function DELETE(request: Request) {
+  const key = request.headers.get("x-admin-key");
+  if (key !== ADMIN_KEY) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  const result = await resetStats();
+  return NextResponse.json({ reset: true, ...result });
 }
