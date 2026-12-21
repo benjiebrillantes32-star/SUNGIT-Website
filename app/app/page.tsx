@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { connection } from "next/server";
 import { ArrowUpRight, QrCode, Send, ShieldCheck, Store } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlexusBackground } from "@/components/PlexusBackground";
 import { getApps } from "@/lib/apps";
 import { telegramUrl, currency } from "@/lib/config";
+
+export const instant = false;
 
 const highlights = [
   { icon: QrCode, label: "QR Payment" },
@@ -14,7 +15,6 @@ const highlights = [
 ];
 
 export default async function Home() {
-  await connection();
   const apps = await getApps();
 
   return (
