@@ -1,6 +1,6 @@
 import { promises as fs } from "fs";
 import path from "path";
-import { put, list } from "@vercel/blob";
+import { put, list, del } from "@vercel/blob";
 
 export type OrderStatus = "pending" | "approved" | "rejected";
 
@@ -143,4 +143,39 @@ export async function saveProof(file: File, orderId: string) {
   const buffer = Buffer.from(arrayBuffer);
   await fs.writeFile(path.join(uploadsDir, filename), buffer);
   return `/uploads/${filename}`;
+}
+
+export async function deleteOrder(id: string) {
+  const existing = await findOrder(id);
+  if (!existing) return false;
+
+  if (useBlob) {
+    const { blobs } = await list({ prefix: `orders/${id}.json` });
+    const orderBlob = blobs.find((b) => b.pathname === `orders/${id}.json`);
+    if (orderBlob) {
+      await del(orderBlob.url);
+    }
+    if (existing.proofUrl && existing.proofUrl.startsWith("http")) {
+      try {
+        await del(existing.proofUrl);
+      } catch {
+        // proof blob might already be gone
+      }
+    }
+    return true;
+  }
+
+  const orders = await readOrders();
+  const filtered = orders.filter((o) => o.id !== id);
+  if (filtered.length === orders.length) return false;
+  await writeOrders(filtered);
+
+  try {
+    const proofPath = path.join(process.cwd(), "public", existing.proofUrl.replace(/^\//, ""));
+    await fs.unlink(proofPath);
+  } catch {
+    // ignore missing local file
+  }
+
+  return true;
 }
