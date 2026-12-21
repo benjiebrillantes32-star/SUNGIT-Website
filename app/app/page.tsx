@@ -21,15 +21,35 @@ function splitFeatures(description: string): string[] {
     .filter(Boolean);
 }
 
-function featureTone(item: string): string {
+function featureTone(item: string, index: number): string {
   const up = item.toUpperCase();
-  if (up.includes("BYPASS") || up.includes("VIP") || up.includes("SVIP") || up.includes("EMOJI") || up.includes("TOOLS")) {
+
+  if (
+    up.includes("BYPASS") ||
+    up.includes("VIP") ||
+    up.includes("SVIP") ||
+    up.includes("EMOJI") ||
+    up.includes("TOOLS") ||
+    up.includes("MOD") ||
+    up.includes("REQUEST")
+  ) {
     return "border-[#FF5F21]/35 bg-[#FF5F21]/10 text-[#FFB38A]";
   }
-  if (up.includes("WORKING") || up.includes("CANARY") || up.includes("ANDROID")) {
+
+  if (
+    up.includes("WORKING") ||
+    up.includes("CANARY") ||
+    up.includes("ANDROID") ||
+    up.includes("TUTORIAL") ||
+    up.includes("ACCESS") ||
+    up.includes("100%")
+  ) {
     return "border-[#539DB6]/35 bg-[#539DB6]/10 text-[#9ED6E6]";
   }
-  return "border-white/10 bg-white/[0.04] text-[#DCE3EE]";
+
+  return index % 2 === 0
+    ? "border-[#539DB6]/35 bg-[#539DB6]/10 text-[#9ED6E6]"
+    : "border-[#FF5F21]/35 bg-[#FF5F21]/10 text-[#FFB38A]";
 }
 
 function FeatureList({ description }: { description: string }) {
@@ -48,7 +68,7 @@ function FeatureList({ description }: { description: string }) {
       {items.map((item, i) => (
         <span
           key={`${item}-${i}`}
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold tracking-wide transition-colors ${featureTone(item)}`}
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold tracking-wide transition-colors ${featureTone(item, i)}`}
         >
           <Check className="h-3 w-3 shrink-0 opacity-80" />
           {item}
