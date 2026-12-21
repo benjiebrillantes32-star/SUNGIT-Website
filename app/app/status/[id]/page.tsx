@@ -1,6 +1,6 @@
 import { StatusPoller } from "./StatusPoller";
 
-export const dynamic = "force-dynamic";
+export const instant = false;
 
 export default async function StatusPage({
   params,

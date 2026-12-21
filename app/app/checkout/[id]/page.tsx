@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { apps } from "@/lib/config";
 import { CheckoutForm } from "./CheckoutForm";
 
-export const dynamic = "force-dynamic";
+export const instant = false;
 
 export default async function CheckoutPage({
   params,
