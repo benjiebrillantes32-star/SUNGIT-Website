@@ -1,12 +1,11 @@
-import { NextResponse } from "next/server";
+import { NextResponse, connection } from "next/server";
 import { getApps, saveApps } from "@/lib/apps";
 import type { AppItem } from "@/lib/config";
-
-export const instant = false;
 
 const ADMIN_KEY = process.env.ADMIN_KEY || "sungit-admin";
 
 export async function GET() {
+  await connection(); // <-- Ito ang mag-force ng runtime execution
   const apps = await getApps();
   return NextResponse.json({ apps });
 }
