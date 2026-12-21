@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
-import { ArrowUpRight, QrCode, Send, ShieldCheck, Store } from "lucide-react";
+import { ArrowUpRight, Check, QrCode, Send, ShieldCheck, Store } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlexusBackground } from "@/components/PlexusBackground";
@@ -13,6 +13,50 @@ const highlights = [
   { icon: ShieldCheck, label: "Proof Verification" },
   { icon: Send, label: "Telegram Support" },
 ];
+
+function splitFeatures(description: string): string[] {
+  return description
+    .split(/\r?\n|[|•]/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function featureTone(item: string): string {
+  const up = item.toUpperCase();
+  if (up.includes("BYPASS") || up.includes("VIP") || up.includes("SVIP") || up.includes("EMOJI") || up.includes("TOOLS")) {
+    return "border-[#FF5F21]/35 bg-[#FF5F21]/10 text-[#FFB38A]";
+  }
+  if (up.includes("WORKING") || up.includes("CANARY") || up.includes("ANDROID")) {
+    return "border-[#539DB6]/35 bg-[#539DB6]/10 text-[#9ED6E6]";
+  }
+  return "border-white/10 bg-white/[0.04] text-[#DCE3EE]";
+}
+
+function FeatureList({ description }: { description: string }) {
+  const items = splitFeatures(description);
+
+  if (items.length <= 1) {
+    return (
+      <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+        {description}
+      </p>
+    );
+  }
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      {items.map((item, i) => (
+        <span
+          key={`${item}-${i}`}
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold tracking-wide transition-colors ${featureTone(item)}`}
+        >
+          <Check className="h-3 w-3 shrink-0 opacity-80" />
+          {item}
+        </span>
+      ))}
+    </div>
+  );
+}
 
 async function AppsSection() {
   await connection();
@@ -28,46 +72,55 @@ async function AppsSection() {
           <span className="text-xs text-muted-foreground">{apps.length} products</span>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-3">
           {apps.map((app, index) => (
             <Card
               key={app.id}
-              className="group relative flex flex-col overflow-hidden border-white/10 bg-[#1E2230]/85 transition hover:border-[#FF5F21]/35"
+              className="group relative flex flex-col overflow-hidden border-white/10 bg-[#1E2230]/90 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#FF5F21]/40 hover:shadow-[0_0_32px_rgba(255,95,33,0.12)]"
             >
-              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#539DB6]/60 to-transparent" />
-              <CardHeader className="pb-2">
+              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#539DB6]/70 to-transparent" />
+              <div className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-[#FF5F21]/10 blur-3xl transition-opacity duration-300 group-hover:opacity-100 opacity-60" />
+
+              <CardHeader className="pb-3">
                 <div className="mb-3 flex items-center justify-between">
-                  <span className="rounded-md border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[10px] font-medium tracking-widest text-[#7CC2D8]">
+                  <span className="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[10px] font-bold tracking-widest text-[#7CC2D8]">
                     {String(index + 1).padStart(2, "0")}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-emerald-400/80">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#4ADE80]" />
                     Available
                   </span>
                 </div>
-                <CardTitle className="font-heading text-xl tracking-tight">
-                  {app.name}
+
+                <CardTitle className="font-heading text-xl font-bold leading-tight tracking-tight sm:text-2xl">
+                  <span className="bg-gradient-to-r from-white via-white to-[#FFB38A] bg-clip-text text-transparent">
+                    {app.name}
+                  </span>
                 </CardTitle>
-                <p className="text-sm text-[#9AA3B2]">{app.tagline}</p>
-              </CardHeader>
-              <CardContent className="flex flex-1 flex-col justify-between gap-6 pt-2">
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  {app.description}
+
+                <p className="mt-2 text-sm font-medium leading-snug text-[#7CC2D8]">
+                  {app.tagline}
                 </p>
-                <div className="space-y-4">
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#539DB6]">
+              </CardHeader>
+
+              <CardContent className="flex flex-1 flex-col justify-between gap-6 pt-2">
+                <FeatureList description={app.description} />
+
+                <div className="space-y-4 border-t border-white/5 pt-4">
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#539DB6]">
                       {currency}
                     </span>
-                    <span className="font-heading text-2xl font-semibold text-white">
+                    <span className="font-heading text-3xl font-bold tracking-tight text-white">
                       {app.price.toLocaleString()}
                     </span>
                   </div>
+
                   <Link
                     href={`/checkout/${app.id}`}
-                    className="inline-flex w-full items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 group-hover:shadow-[0_0_24px_rgba(255,95,33,0.28)]"
+                    className="inline-flex w-full items-center justify-center rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-all duration-200 hover:bg-primary/90 hover:shadow-[0_0_24px_rgba(255,95,33,0.3)] active:scale-[0.98]"
                   >
-                    Buy <ArrowUpRight className="ml-1 h-4 w-4" />
+                    Buy Now <ArrowUpRight className="ml-1.5 h-4 w-4" />
                   </Link>
                 </div>
               </CardContent>
@@ -89,14 +142,14 @@ export default function Home() {
       <header className="relative z-10 border-b border-white/10 bg-background/55 backdrop-blur-md">
         <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-3 px-5 sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary shadow-[0_0_20px_rgba(255,95,33,0.15)]">
-              <Store className="h-4 w-4" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary shadow-[0_0_20px_rgba(255,95,33,0.15)]">
+              <Store className="h-5 w-5" />
             </div>
             <div className="flex flex-col leading-none">
-              <span className="text-[9px] font-medium uppercase tracking-[0.32em] text-[#539DB6]">
+              <span className="text-[9px] font-semibold uppercase tracking-[0.32em] text-[#539DB6]">
                 Welcome
               </span>
-              <span className="font-heading mt-1 text-sm font-semibold tracking-tight sm:text-lg">
+              <span className="font-heading mt-1 text-sm font-bold tracking-tight sm:text-lg">
                 <span className="bg-gradient-to-r from-white via-white to-[#FFB38A] bg-clip-text text-transparent">
                   Sungit Official Store
                 </span>
@@ -107,7 +160,7 @@ export default function Home() {
             href={telegramUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-muted-foreground transition hover:border-[#539DB6]/40 hover:text-foreground sm:text-sm"
+            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-muted-foreground transition hover:border-[#539DB6]/40 hover:text-foreground sm:text-sm"
           >
             <Send className="h-3.5 w-3.5 text-[#539DB6]" />
             Telegram
@@ -118,13 +171,13 @@ export default function Home() {
       <section className="relative z-10 mx-auto max-w-6xl px-5 pt-16 pb-14 sm:px-6 sm:pt-24 sm:pb-20">
         <Badge
           variant="outline"
-          className="mb-6 gap-2 border-white/10 bg-white/[0.03] px-3 py-1 text-[10px] uppercase tracking-[0.22em] text-[#9AA3B2]"
+          className="mb-6 gap-2 border-white/10 bg-white/[0.03] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#9AA3B2]"
         >
           <span className="h-1.5 w-1.5 rounded-full bg-[#FF5F21] shadow-[0_0_8px_#FF5F21]" />
-          Apps for sale
+          Premium Apps
         </Badge>
 
-        <h1 className="font-heading max-w-4xl text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">
+        <h1 className="font-heading max-w-4xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
           Practical apps.{" "}
           <span className="bg-gradient-to-r from-[#FF5F21] via-[#FF8A4C] to-[#FFD0B0] bg-clip-text text-transparent">
             Straightforward payment.
@@ -133,9 +186,9 @@ export default function Home() {
 
         <p className="mt-6 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
           Piliin ang app, bayaran via{" "}
-          <span className="font-medium text-[#7CC2D8]">QR</span>, i-upload ang{" "}
-          <span className="font-medium text-white">proof</span>, at hintayin ang{" "}
-          <span className="font-medium text-[#FF9A62]">confirmation</span>.
+          <span className="font-semibold text-[#7CC2D8]">QR</span>, i-upload ang{" "}
+          <span className="font-semibold text-white">proof</span>, at hintayin ang{" "}
+          <span className="font-semibold text-[#FF9A62]">confirmation</span>.
         </p>
 
         <div className="mt-8 flex flex-wrap gap-2.5">
@@ -144,7 +197,7 @@ export default function Home() {
             return (
               <span
                 key={item.label}
-                className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-[#B8C0CE]"
+                className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-2 text-xs font-medium text-[#B8C0CE]"
               >
                 <Icon className="h-3.5 w-3.5 text-[#7CC2D8]" />
                 {item.label}
