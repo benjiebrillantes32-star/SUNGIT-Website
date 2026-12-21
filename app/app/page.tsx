@@ -2,19 +2,25 @@ import Link from "next/link";
 import { ArrowUpRight, Send } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PlexusBackground } from "@/components/PlexusBackground";
 import { apps, telegramUrl, currency } from "@/lib/config";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-border/60">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-          <span className="text-lg font-semibold tracking-tight">SUNGIT.</span>
+    <main className="relative min-h-screen overflow-hidden bg-background text-foreground">
+      <PlexusBackground />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-background/35 via-background/65 to-background" />
+
+      <header className="relative z-10 border-b border-border/60 bg-background/55 backdrop-blur-sm">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-6">
+          <span className="text-xs font-semibold leading-tight tracking-tight sm:text-base md:text-lg">
+            Welcome Sungit Official Store
+          </span>
           <a
             href={telegramUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            className="inline-flex shrink-0 items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             <Send className="h-4 w-4" />
             Telegram
@@ -22,7 +28,7 @@ export default function Home() {
         </div>
       </header>
 
-      <section className="mx-auto max-w-6xl px-6 pt-20 pb-16">
+      <section className="relative z-10 mx-auto max-w-6xl px-6 pt-20 pb-16">
         <Badge variant="outline" className="mb-6 border-border text-muted-foreground">
           Apps for sale
         </Badge>
@@ -34,11 +40,11 @@ export default function Home() {
         </p>
       </section>
 
-      <section className="border-t border-border/60 bg-card/40">
+      <section className="relative z-10 border-t border-border/60 bg-card/55 backdrop-blur-sm">
         <div className="mx-auto max-w-6xl px-6 py-16">
           <div className="grid gap-6 md:grid-cols-3">
             {apps.map((app) => (
-              <Card key={app.id} className="flex flex-col border-border bg-card">
+              <Card key={app.id} className="flex flex-col border-border bg-card/95">
                 <CardHeader>
                   <CardTitle className="text-xl">{app.name}</CardTitle>
                   <p className="text-sm text-muted-foreground">{app.tagline}</p>
