@@ -3,7 +3,10 @@ import { ArrowUpRight, QrCode, Send, ShieldCheck, Store } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlexusBackground } from "@/components/PlexusBackground";
-import { apps, telegramUrl, currency } from "@/lib/config";
+import { getApps } from "@/lib/apps";
+import { telegramUrl, currency } from "@/lib/config";
+
+export const instant = false;
 
 const highlights = [
   { icon: QrCode, label: "QR Payment" },
@@ -11,7 +14,9 @@ const highlights = [
   { icon: Send, label: "Telegram Support" },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const apps = await getApps();
+
   return (
     <main className="relative min-h-screen overflow-hidden bg-background text-foreground">
       <PlexusBackground />
@@ -105,7 +110,7 @@ export default function Home() {
                 <CardHeader className="pb-2">
                   <div className="mb-3 flex items-center justify-between">
                     <span className="rounded-md border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[10px] font-medium tracking-widest text-[#7CC2D8]">
-                      0{index + 1}
+                      {String(index + 1).padStart(2, "0")}
                     </span>
                     <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-emerald-400/80">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
