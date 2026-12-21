@@ -86,3 +86,24 @@
   font-family: var(--font-space), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   letter-spacing: -0.02em;
 }
+
+@keyframes sungitTitleGlow {
+  0%, 100% {
+    filter: drop-shadow(0 0 6px rgba(255, 95, 33, 0.28)) drop-shadow(0 0 14px rgba(83, 157, 182, 0.14));
+  }
+  50% {
+    filter: drop-shadow(0 0 10px rgba(255, 95, 33, 0.5)) drop-shadow(0 0 22px rgba(255, 138, 76, 0.25));
+  }
+}
+
+.title-glow {
+  animation: sungitTitleGlow 3.6s ease-in-out infinite;
+  will-change: filter;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title-glow {
+    animation: none;
+    filter: drop-shadow(0 0 8px rgba(255, 95, 33, 0.35));
+  }
+}
