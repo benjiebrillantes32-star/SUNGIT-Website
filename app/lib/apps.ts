@@ -15,7 +15,9 @@ export async function getApps(): Promise<AppItem[]> {
           if (Array.isArray(data)) return data as AppItem[];
         }
       }
-    } catch {}
+    } catch {
+      return defaultApps;
+    }
   }
   return defaultApps;
 }

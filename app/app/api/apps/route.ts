@@ -4,8 +4,16 @@ import type { AppItem } from "@/lib/config";
 
 const ADMIN_KEY = process.env.ADMIN_KEY || "sungit-admin";
 
+type IncomingApp = {
+  id?: unknown;
+  name?: unknown;
+  tagline?: unknown;
+  price?: unknown;
+  description?: unknown;
+};
+
 export async function GET() {
-  await connection(); // <-- Ito ang mag-force ng runtime execution
+  await connection();
   const apps = await getApps();
   return NextResponse.json({ apps });
 }
@@ -15,14 +23,13 @@ export async function PUT(request: Request) {
   if (key !== ADMIN_KEY) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const body = await request.json().catch(() => null);
-  const apps = body?.apps;
-  if (!Array.isArray(apps)) {
+  const body = (await request.json().catch(() => null)) as { apps?: unknown } | null;
+  if (!body || !Array.isArray(body.apps)) {
     return NextResponse.json({ error: "Invalid apps payload" }, { status: 400 });
   }
 
-  const cleaned: AppItem[] = apps
-    .map((a: any, i: number) => ({
+  const cleaned: AppItem[] = (body.apps as IncomingApp[])
+    .map((a, i) => ({
       id: String(a?.id || `app-${i + 1}`).trim(),
       name: String(a?.name || "").trim(),
       tagline: String(a?.tagline || "").trim(),
