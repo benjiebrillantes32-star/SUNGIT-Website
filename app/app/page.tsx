@@ -93,8 +93,14 @@ async function AppsSection() {
                 </div>
 
                 <CardTitle className="font-heading text-xl font-bold leading-tight tracking-tight sm:text-2xl">
-                  <span className="title-glow inline-block bg-gradient-to-r from-white via-[#FFF1E8] to-[#FFB38A] bg-clip-text text-transparent">
-                    {app.name}
+                  <span className="relative inline-block">
+                    <span
+                      aria-hidden="true"
+                      className="title-glow-aura pointer-events-none absolute -inset-x-4 -inset-y-2 rounded-2xl bg-[radial-gradient(ellipse_at_center,rgba(255,95,33,0.55),rgba(255,138,76,0.25)_45%,transparent_75%)] blur-xl"
+                    />
+                    <span className="title-glow-text relative bg-gradient-to-r from-white via-[#FFF3EA] to-[#FFB38A] bg-clip-text text-transparent">
+                      {app.name}
+                    </span>
                   </span>
                   <span className="mt-2 block h-[2px] w-16 rounded-full bg-gradient-to-r from-[#FF5F21] via-[#FF8A4C] to-transparent shadow-[0_0_12px_rgba(255,95,33,0.65)] transition-all duration-300 group-hover:w-24 group-hover:shadow-[0_0_18px_rgba(255,95,33,0.85)]" />
                 </CardTitle>
