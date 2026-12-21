@@ -4,6 +4,7 @@ export type AppItem = {
   tagline: string;
   price: number;
   description: string;
+  iconUrl?: string;
 };
 
 export const apps: AppItem[] = [

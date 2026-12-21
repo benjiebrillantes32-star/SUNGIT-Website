@@ -10,6 +10,7 @@ type IncomingApp = {
   tagline?: unknown;
   price?: unknown;
   description?: unknown;
+  iconUrl?: unknown;
 };
 
 export async function GET() {
@@ -35,6 +36,7 @@ export async function PUT(request: Request) {
       tagline: String(a?.tagline || "").trim(),
       price: Number(a?.price) || 0,
       description: String(a?.description || "").trim(),
+      iconUrl: typeof a?.iconUrl === "string" ? a.iconUrl.trim() : "",
     }))
     .filter((a) => a.name.length > 0);
 
