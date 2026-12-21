@@ -81,3 +81,8 @@
     @apply bg-background text-foreground;
   }
 }
+
+.font-heading {
+  font-family: var(--font-space), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}

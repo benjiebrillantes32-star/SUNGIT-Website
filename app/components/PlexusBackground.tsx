@@ -8,6 +8,7 @@ type Point = {
   vx: number;
   vy: number;
   r: number;
+  accent: boolean;
 };
 
 export function PlexusBackground() {
@@ -24,7 +25,7 @@ export function PlexusBackground() {
     let height = 0;
     let points: Point[] = [];
 
-    const linkDist = 145;
+    const linkDist = 150;
     const linkDistSq = linkDist * linkDist;
 
     function resize() {
@@ -40,14 +41,15 @@ export function PlexusBackground() {
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const density = Math.min(90, Math.max(46, Math.floor((width * height) / 17000)));
+      const density = Math.min(92, Math.max(48, Math.floor((width * height) / 16500)));
 
-      points = Array.from({ length: density }, () => ({
+      points = Array.from({ length: density }, (_, i) => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.28,
-        vy: (Math.random() - 0.5) * 0.28,
-        r: Math.random() * 1.3 + 1.1,
+        vx: (Math.random() - 0.5) * 0.26,
+        vy: (Math.random() - 0.5) * 0.26,
+        r: Math.random() * 1.3 + 1.05,
+        accent: i % 7 === 0,
       }));
     }
 
@@ -75,9 +77,12 @@ export function PlexusBackground() {
           const distSq = dx * dx + dy * dy;
 
           if (distSq < linkDistSq) {
-            const alpha = (1 - distSq / linkDistSq) * 0.26;
-            ctx.strokeStyle = `rgba(160, 170, 188, ${alpha.toFixed(3)})`;
-            ctx.lineWidth = 0.75;
+            const strength = 1 - distSq / linkDistSq;
+            const warm = a.accent || b.accent;
+            const alpha = strength * (warm ? 0.17 : 0.14);
+            const rgb = warm ? "255, 95, 33" : "83, 157, 182";
+            ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+            ctx.lineWidth = 0.7;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(b.x, b.y);
@@ -88,14 +93,19 @@ export function PlexusBackground() {
 
       for (let i = 0; i < points.length; i++) {
         const p = points[i];
+        if (p.accent) {
+          ctx.shadowColor = "rgba(255, 95, 33, 0.55)";
+          ctx.shadowBlur = 8;
+          ctx.fillStyle = "rgba(255, 122, 69, 0.75)";
+        } else {
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = "rgba(124, 194, 216, 0.55)";
+        }
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle =
-          i % 10 === 0
-            ? "rgba(255, 95, 33, 0.55)"
-            : "rgba(214, 222, 235, 0.5)";
         ctx.fill();
       }
+      ctx.shadowBlur = 0;
 
       animationFrameId = requestAnimationFrame(step);
     }
@@ -114,7 +124,7 @@ export function PlexusBackground() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 h-full w-full opacity-90"
+      className="pointer-events-none absolute inset-0 h-full w-full opacity-85"
     />
   );
 }
