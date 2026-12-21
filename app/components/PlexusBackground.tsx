@@ -28,7 +28,7 @@ export function PlexusBackground() {
     const linkDistSq = linkDist * linkDist;
 
     function resize() {
-      if (!canvas) return;
+      if (!canvas || !ctx) return;
       const parent = canvas.parentElement;
       width = parent ? parent.clientWidth : window.innerWidth;
       height = parent ? parent.clientHeight : window.innerHeight;
@@ -52,6 +52,7 @@ export function PlexusBackground() {
     }
 
     function step() {
+      if (!ctx) return;
       ctx.clearRect(0, 0, width, height);
 
       for (let i = 0; i < points.length; i++) {
