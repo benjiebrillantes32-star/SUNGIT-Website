@@ -253,17 +253,30 @@ export default function Home() {
         <AppsSection />
       </Suspense>
 
-      <footer className="relative z-10 border-t border-white/10">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <span>© 2026 Sungit Official Store</span>
-          <a
-            href={telegramUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="transition-colors hover:text-foreground"
-          >
-            t.me/Sungitoff
-          </a>
+      <footer className="relative z-10 border-t border-white/10 bg-background/40 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-7 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p className="text-xs leading-relaxed tracking-wide text-[#9AA3B2]">
+            © 2026{" "}
+            <span className="font-semibold text-[#F4F5F7]">Sungit Official Store</span>
+            <span className="mx-1.5 text-white/20">•</span>
+            <span className="font-medium text-[#7CC2D8]">All Rights Reserved.</span>
+          </p>
+
+          <p className="text-xs leading-relaxed tracking-wide text-[#9AA3B2]">
+            Designed &amp; Developed by{" "}
+            <span className="font-heading font-semibold bg-gradient-to-r from-[#FF5F21] via-[#FF8A4C] to-[#FFB38A] bg-clip-text text-transparent">
+              SUNGIT
+            </span>
+            <span className="mx-2 text-white/20">|</span>
+            <a
+              href={telegramUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-[#7CC2D8] transition-colors hover:text-white"
+            >
+              t.me/Sungitoff
+            </a>
+          </p>
         </div>
       </footer>
     </main>
