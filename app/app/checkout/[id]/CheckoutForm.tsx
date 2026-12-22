@@ -6,10 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Maximize2, QrCode, Send, Upload, X } from "lucide-react";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useLanguage } from "@/components/LanguageProvider";
 import { telegramUrl, qrImagePath, currency, type AppItem } from "@/lib/config";
 
 export function CheckoutForm({ app }: { app: AppItem }) {
   const router = useRouter();
+  const { t } = useLanguage();
   const [buyerName, setBuyerName] = useState("");
   const [buyerContact, setBuyerContact] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -22,11 +25,11 @@ export function CheckoutForm({ app }: { app: AppItem }) {
     e.preventDefault();
     setError("");
     if (!buyerName.trim() || !buyerContact.trim()) {
-      setError("Ilagay ang pangalan at contact.");
+      setError(t("errorNameContact"));
       return;
     }
     if (!file) {
-      setError("I-upload ang proof of payment.");
+      setError(t("errorProof"));
       return;
     }
     setLoading(true);
@@ -40,7 +43,7 @@ export function CheckoutForm({ app }: { app: AppItem }) {
     const data = await res.json().catch(() => ({}));
     setLoading(false);
     if (!res.ok) {
-      setError(data.error || "Hindi na-submit. Subukan ulit.");
+      setError(data.error || t("submitError"));
       return;
     }
     router.push(`/status/${data.id}`);
@@ -48,11 +51,15 @@ export function CheckoutForm({ app }: { app: AppItem }) {
 
   return (
     <main className="min-h-screen bg-background px-6 py-12 text-foreground">
+      <div className="mx-auto mb-4 flex max-w-5xl justify-end">
+        <LanguageSwitcher compact />
+      </div>
+
       <div className="mx-auto grid max-w-5xl gap-8 md:grid-cols-2">
         <Card className="border-border bg-card">
           <CardHeader>
             <Badge variant="outline" className="mb-3 w-fit border-border text-muted-foreground">
-              Checkout
+              {t("checkoutLabel")}
             </Badge>
             <CardTitle className="text-2xl">{app.name}</CardTitle>
             <p className="text-sm text-muted-foreground">{app.tagline}</p>
@@ -60,7 +67,9 @@ export function CheckoutForm({ app }: { app: AppItem }) {
           <CardContent className="space-y-4">
             <p className="text-sm leading-relaxed text-muted-foreground">{app.description}</p>
             <div className="rounded-lg border border-border bg-background p-4">
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">Price</p>
+              <p className="text-xs uppercase tracking-wider text-muted-foreground">
+                {t("priceLabel")}
+              </p>
               <p className="mt-1 text-3xl font-semibold">
                 {currency} {app.price.toLocaleString()}
               </p>
@@ -72,7 +81,7 @@ export function CheckoutForm({ app }: { app: AppItem }) {
               className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
             >
               <Send className="h-4 w-4" />
-              Message sa Telegram
+              {t("telegramMessage")}
             </a>
           </CardContent>
         </Card>
@@ -81,21 +90,21 @@ export function CheckoutForm({ app }: { app: AppItem }) {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
               <QrCode className="h-5 w-5 text-primary" />
-              Payment
+              {t("paymentLabel")}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="mb-3 flex min-h-[200px] items-center justify-center rounded-lg border border-border bg-background p-4">
               {qrError ? (
                 <p className="text-center text-sm text-muted-foreground">
-                  Ilagay ang QR image sa <code className="text-foreground">public/qr.png</code>
+                  {t("qrImageMissing")}
                 </p>
               ) : (
                 <button
                   type="button"
                   onClick={() => setZoomOpen(true)}
                   className="group relative flex items-center justify-center rounded-lg outline-none"
-                  aria-label="Palakihin ang QR code"
+                  aria-label={t("enlargeQr")}
                 >
                   <img
                     src={qrImagePath}
@@ -105,7 +114,7 @@ export function CheckoutForm({ app }: { app: AppItem }) {
                   />
                   <span className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-md bg-black/70 px-2 py-1 text-[10px] font-medium text-white opacity-90 backdrop-blur-sm">
                     <Maximize2 className="h-3 w-3" />
-                    Palakihin
+                    {t("enlargeBadge")}
                   </span>
                 </button>
               )}
@@ -119,38 +128,42 @@ export function CheckoutForm({ app }: { app: AppItem }) {
                 className="mb-4 w-full border-border bg-transparent text-xs text-foreground hover:bg-secondary"
               >
                 <Maximize2 className="mr-1.5 h-3.5 w-3.5 text-primary" />
-                Palakihin ang QR Code
+                {t("enlargeQr")}
               </Button>
             )}
 
-            <p className="mb-6 text-sm text-muted-foreground">
-              Pindutin ang QR o ang button sa itaas para palakihin. I-scan ang QR, bayaran ang eksaktong halaga, tapos i-upload ang screenshot ng payment.
-            </p>
+            <p className="mb-6 text-sm text-muted-foreground">{t("enlargeHint")}</p>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="mb-1 block text-sm text-muted-foreground">Pangalan</label>
+                <label className="mb-1 block text-sm text-muted-foreground">
+                  {t("nameLabel")}
+                </label>
                 <input
                   value={buyerName}
                   onChange={(e) => setBuyerName(e.target.value)}
                   className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
-                  placeholder="Juan Dela Cruz"
+                  placeholder={t("namePlaceholder")}
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm text-muted-foreground">Telegram / Contact</label>
+                <label className="mb-1 block text-sm text-muted-foreground">
+                  {t("contactLabel")}
+                </label>
                 <input
                   value={buyerContact}
                   onChange={(e) => setBuyerContact(e.target.value)}
                   className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
-                  placeholder="@username o number"
+                  placeholder={t("contactPlaceholder")}
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm text-muted-foreground">Proof of payment</label>
+                <label className="mb-1 block text-sm text-muted-foreground">
+                  {t("proofLabel")}
+                </label>
                 <label className="flex cursor-pointer items-center gap-2 rounded-md border border-dashed border-border bg-background px-3 py-3 text-sm text-muted-foreground hover:border-primary">
                   <Upload className="h-4 w-4" />
-                  <span>{file ? file.name : "Pumili ng screenshot"}</span>
+                  <span>{file ? file.name : t("chooseScreenshot")}</span>
                   <input
                     type="file"
                     accept="image/*"
@@ -165,7 +178,7 @@ export function CheckoutForm({ app }: { app: AppItem }) {
                 disabled={loading}
                 className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
               >
-                {loading ? "Sinusubmit..." : "Submit proof"}
+                {loading ? t("submitting") : t("submitProof")}
               </Button>
             </form>
           </CardContent>
@@ -188,14 +201,14 @@ export function CheckoutForm({ app }: { app: AppItem }) {
               type="button"
               onClick={() => setZoomOpen(false)}
               className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-background/80 text-muted-foreground transition hover:text-foreground"
-              aria-label="Isara"
+              aria-label={t("close")}
             >
               <X className="h-4 w-4" />
             </button>
 
             <div className="mb-3 pr-10">
               <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#539DB6]">
-                Scan to Pay
+                {t("scanToPay")}
               </p>
               <p className="mt-1 text-lg font-semibold">{app.name}</p>
               <p className="text-xl font-bold text-primary">
@@ -212,7 +225,7 @@ export function CheckoutForm({ app }: { app: AppItem }) {
             </div>
 
             <p className="mt-3 text-center text-xs text-muted-foreground">
-              I-scan gamit ang GCash o ibang payment app. Siguraduhing eksaktong halaga ang ibabayad bago mag-upload ng proof.
+              {t("zoomInstruction")}
             </p>
 
             <Button
@@ -220,7 +233,7 @@ export function CheckoutForm({ app }: { app: AppItem }) {
               onClick={() => setZoomOpen(false)}
               className="mt-4 w-full bg-secondary text-foreground hover:bg-secondary/80"
             >
-              Isara
+              {t("close")}
             </Button>
           </div>
         </div>

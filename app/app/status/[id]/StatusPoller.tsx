@@ -5,10 +5,13 @@ import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle2, Clock, XCircle } from "lucide-react";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useLanguage } from "@/components/LanguageProvider";
 
 type Status = "pending" | "approved" | "rejected";
 
 export function StatusPoller({ orderId }: { orderId: string }) {
+  const { t } = useLanguage();
   const [status, setStatus] = useState<Status>("pending");
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
@@ -37,74 +40,79 @@ export function StatusPoller({ orderId }: { orderId: string }) {
 
   if (notFound) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-background px-6">
-        <Card className="w-full max-w-md border-border bg-card">
-          <CardHeader>
-            <CardTitle>Order not found</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Link
-              href="/"
-              className="inline-flex w-full items-center justify-center rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary"
-            >
-              Back to apps
-            </Link>
-          </CardContent>
-        </Card>
+      <main className="flex min-h-screen items-center justify-center bg-background px-6 py-12">
+        <div className="flex w-full max-w-md flex-col gap-3">
+          <div className="flex justify-end">
+            <LanguageSwitcher compact />
+          </div>
+          <Card className="w-full border-border bg-card">
+            <CardHeader>
+              <CardTitle>{t("orderNotFound")}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Link
+                href="/"
+                className="inline-flex w-full items-center justify-center rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary"
+              >
+                {t("backToApps")}
+              </Link>
+            </CardContent>
+          </Card>
+        </div>
       </main>
     );
   }
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-6 py-12">
-      <Card className="w-full max-w-md border-border bg-card">
-        <CardHeader>
-          <Badge variant="outline" className="mb-2 w-fit border-border text-muted-foreground">
-            Order {orderId.slice(0, 8)}
-          </Badge>
-          <CardTitle className="flex items-center gap-2 text-2xl">
-            {status === "approved" ? (
-              <>
-                <CheckCircle2 className="h-6 w-6 text-green-500" />
-                Success Payment
-              </>
+      <div className="flex w-full max-w-md flex-col gap-3">
+        <div className="flex justify-end">
+          <LanguageSwitcher compact />
+        </div>
+
+        <Card className="w-full border-border bg-card">
+          <CardHeader>
+            <Badge variant="outline" className="mb-2 w-fit border-border text-muted-foreground">
+              {t("orderLabel", { id: orderId.slice(0, 8) })}
+            </Badge>
+            <CardTitle className="flex items-center gap-2 text-2xl">
+              {status === "approved" ? (
+                <>
+                  <CheckCircle2 className="h-6 w-6 text-green-500" />
+                  {t("successPayment")}
+                </>
+              ) : status === "rejected" ? (
+                <>
+                  <XCircle className="h-6 w-6 text-destructive" />
+                  {t("paymentRejected")}
+                </>
+              ) : (
+                <>
+                  <Clock className="h-6 w-6 text-primary" />
+                  {t("waitingVerification")}
+                </>
+              )}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {loading ? (
+              <p className="text-sm text-muted-foreground">{t("statusLoading")}</p>
+            ) : status === "approved" ? (
+              <p className="text-sm text-muted-foreground">{t("statusApprovedDesc")}</p>
             ) : status === "rejected" ? (
-              <>
-                <XCircle className="h-6 w-6 text-destructive" />
-                Payment Rejected
-              </>
+              <p className="text-sm text-muted-foreground">{t("statusRejectedDesc")}</p>
             ) : (
-              <>
-                <Clock className="h-6 w-6 text-primary" />
-                Waiting for verification
-              </>
+              <p className="text-sm text-muted-foreground">{t("statusPendingDesc")}</p>
             )}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {loading ? (
-            <p className="text-sm text-muted-foreground">Kinukuha ang status...</p>
-          ) : status === "approved" ? (
-            <p className="text-sm text-muted-foreground">
-              Confirmado na ang bayad. I-message kami sa Telegram para sa app access.
-            </p>
-          ) : status === "rejected" ? (
-            <p className="text-sm text-muted-foreground">
-              Hindi na-verify ang proof. I-message kami sa Telegram para sa tulong.
-            </p>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              Naka-pending pa ang proof mo. Awtomatikong mag-uupdate ang page kapag na-approve.
-            </p>
-          )}
-          <Link
-            href="/"
-            className="inline-flex w-full items-center justify-center rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary"
-          >
-            Back to apps
-          </Link>
-        </CardContent>
-      </Card>
+            <Link
+              href="/"
+              className="inline-flex w-full items-center justify-center rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary"
+            >
+              {t("backToApps")}
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
     </main>
   );
 }

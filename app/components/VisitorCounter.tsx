@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Eye } from "lucide-react";
+import { useLanguage } from "./LanguageProvider";
 
 function getVisitorId(): string {
   if (typeof window === "undefined") return "";
@@ -14,6 +15,7 @@ function getVisitorId(): string {
 }
 
 export function VisitorCounter() {
+  const { t } = useLanguage();
   const [visits, setVisits] = useState<number | null>(null);
   const [online, setOnline] = useState<number | null>(null);
 
@@ -55,13 +57,13 @@ export function VisitorCounter() {
           <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#4ADE80]" />
         </span>
         <span className="text-emerald-300">{online}</span>
-        <span className="text-[#9AA3B2]">online</span>
+        <span className="text-[#9AA3B2]">{t("online")}</span>
       </span>
       <span className="h-3 w-px bg-white/10" />
       <span className="inline-flex items-center gap-1.5">
         <Eye className="h-3.5 w-3.5 text-[#7CC2D8]" />
         <span className="text-[#DCE3EE]">{visits.toLocaleString()}</span>
-        <span className="text-[#9AA3B2]">visits</span>
+        <span className="text-[#9AA3B2]">{t("visits")}</span>
       </span>
     </div>
   );
