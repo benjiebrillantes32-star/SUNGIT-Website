@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Maximize2, QrCode, Send, Upload, X } from "lucide-react";
+import { CheckCircle2, Maximize2, QrCode, Send, ShieldCheck, Upload, X } from "lucide-react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useLanguage } from "@/components/LanguageProvider";
 import { telegramUrl, qrImagePath, currency, type AppItem } from "@/lib/config";
@@ -181,6 +181,21 @@ export function CheckoutForm({ app }: { app: AppItem }) {
                 {loading ? t("submitting") : t("submitProof")}
               </Button>
             </form>
+
+            <div className="mt-5 flex flex-wrap gap-2 border-t border-border pt-4 text-[11px] text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1">
+                <ShieldCheck className="h-3 w-3 text-primary" />
+                {t("trustVerified")}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1">
+                <Send className="h-3 w-3 text-primary" />
+                {t("trustSupport")}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1">
+                <CheckCircle2 className="h-3 w-3 text-primary" />
+                {t("trustManual")}
+              </span>
+            </div>
           </CardContent>
         </Card>
       </div>

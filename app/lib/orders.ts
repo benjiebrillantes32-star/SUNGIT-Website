@@ -6,6 +6,7 @@ export type OrderStatus = "pending" | "approved" | "rejected";
 
 export type Order = {
   id: string;
+  reference?: string;
   appId: string;
   buyerName: string;
   buyerContact: string;
@@ -14,6 +15,10 @@ export type Order = {
   createdAt: string;
   updatedAt: string;
 };
+
+export function makeReference(id: string): string {
+  return `SGT-${id.replace(/-/g, "").slice(0, 6).toUpperCase()}`;
+}
 
 const useBlob = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 const dataDir = path.join(process.cwd(), "data");

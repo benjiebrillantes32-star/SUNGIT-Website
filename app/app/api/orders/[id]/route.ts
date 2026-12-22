@@ -1,5 +1,5 @@
 import { NextResponse, connection } from "next/server";
-import { findOrder, updateOrderStatus, deleteOrder, type OrderStatus } from "@/lib/orders";
+import { findOrder, updateOrderStatus, deleteOrder, makeReference, type OrderStatus } from "@/lib/orders";
 
 const ADMIN_KEY = process.env.ADMIN_KEY || "sungit-admin";
 
@@ -18,6 +18,7 @@ export async function GET(
   }
   return NextResponse.json({
     id: order.id,
+    reference: order.reference ?? makeReference(order.id),
     status: order.status,
     appId: order.appId,
     createdAt: order.createdAt,

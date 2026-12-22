@@ -1,12 +1,13 @@
-import { NextResponse } from "next/server";
+import { NextResponse, connection } from "next/server";
 import { apps } from "@/lib/config";
-import { addOrder, readOrders, saveProof, type Order } from "@/lib/orders";
+import { addOrder, readOrders, saveProof, makeReference, type Order } from "@/lib/orders";
 import { randomUUID } from "crypto";
 
 const ADMIN_KEY = process.env.ADMIN_KEY || "sungit-admin";
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 export async function GET(request: Request) {
+  await connection();
   const key = request.headers.get("x-admin-key");
   if (key !== ADMIN_KEY) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -40,10 +41,13 @@ export async function POST(request: Request) {
     }
 
     const id = randomUUID();
+    const reference = makeReference(id);
     const proofUrl = await saveProof(proof, id);
     const now = new Date().toISOString();
+
     const order: Order = {
       id,
+      reference,
       appId,
       buyerName,
       buyerContact,
@@ -52,8 +56,9 @@ export async function POST(request: Request) {
       createdAt: now,
       updatedAt: now,
     };
+
     await addOrder(order);
-    return NextResponse.json({ id: order.id, status: order.status }, { status: 201 });
+    return NextResponse.json({ id: order.id, reference: order.reference, status: order.status }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "Failed to create order" }, { status: 500 });
   }
