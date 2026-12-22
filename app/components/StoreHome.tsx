@@ -73,11 +73,12 @@ function FeatureList({ description }: { description: string }) {
 export function StoreHome({ apps }: { apps: AppItem[] }) {
   const { t } = useLanguage();
 
-  const highlights = [
-    { icon: QrCode, label: t("highlightQr") },
-    { icon: ShieldCheck, label: t("highlightProof") },
-    { icon: Send, label: t("highlightTelegram") },
-  ];
+  const scrollToApps = () => {
+    document.getElementById("apps")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const chipClass =
+    "inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-2 text-xs font-medium text-[#B8C0CE] transition-all duration-200 hover:border-[#539DB6]/50 hover:bg-white/[0.07] hover:text-white active:scale-[0.97]";
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-background text-foreground">
@@ -142,22 +143,29 @@ export function StoreHome({ apps }: { apps: AppItem[] }) {
         </p>
 
         <div className="mt-8 flex flex-wrap gap-2.5">
-          {highlights.map((item) => {
-            const Icon = item.icon;
-            return (
-              <span
-                key={item.label}
-                className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-2 text-xs font-medium text-[#B8C0CE]"
-              >
-                <Icon className="h-3.5 w-3.5 text-[#7CC2D8]" />
-                {item.label}
-              </span>
-            );
-          })}
+          <button type="button" onClick={scrollToApps} className={chipClass}>
+            <QrCode className="h-3.5 w-3.5 text-[#7CC2D8]" />
+            {t("highlightQr")}
+          </button>
+
+          <button type="button" onClick={scrollToApps} className={chipClass}>
+            <ShieldCheck className="h-3.5 w-3.5 text-[#7CC2D8]" />
+            {t("highlightProof")}
+          </button>
+
+          <a
+            href={telegramUrl}
+            target="_blank"
+            rel="noreferrer"
+            className={chipClass}
+          >
+            <Send className="h-3.5 w-3.5 text-[#7CC2D8]" />
+            {t("highlightTelegram")}
+          </a>
         </div>
       </section>
 
-      <section className="relative z-10 border-t border-white/10 bg-card/55 backdrop-blur-sm">
+      <section id="apps" className="relative z-10 scroll-mt-6 border-t border-white/10 bg-card/55 backdrop-blur-sm">
         <div className="mx-auto max-w-6xl px-5 py-12 sm:px-6 sm:py-16">
           <div className="mb-6 flex items-center justify-between">
             <h2 className="font-heading text-xs font-medium uppercase tracking-[0.2em] text-[#9AA3B2] sm:text-sm">
