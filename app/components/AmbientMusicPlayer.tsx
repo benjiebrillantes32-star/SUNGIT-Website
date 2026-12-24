@@ -173,18 +173,14 @@ export function SiteAmbientPlayer() {
     tryResume();
 
     if (ctx.state !== "running") {
-      const events = [
-        "pointerdown",
-        "touchstart",
-        "keydown",
-        "scroll",
-        "click",
-      ] as const;
+      const unlockEvents = ["touchend", "pointerup", "click", "keydown"] as const;
       const onGesture = () => {
         tryResume();
-        events.forEach((ev) => window.removeEventListener(ev, onGesture));
+        unlockEvents.forEach((ev) =>
+          window.removeEventListener(ev, onGesture)
+        );
       };
-      events.forEach((ev) =>
+      unlockEvents.forEach((ev) =>
         window.addEventListener(ev, onGesture, { passive: true })
       );
     }
