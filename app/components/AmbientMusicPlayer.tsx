@@ -173,12 +173,20 @@ export function SiteAmbientPlayer() {
     tryResume();
 
     if (ctx.state !== "running") {
-      const events = ["pointerdown", "touchstart", "keydown", "scroll", "click"] as const;
+      const events = [
+        "pointerdown",
+        "touchstart",
+        "keydown",
+        "scroll",
+        "click",
+      ] as const;
       const onGesture = () => {
         tryResume();
         events.forEach((ev) => window.removeEventListener(ev, onGesture));
       };
-      events.forEach((ev) => window.addEventListener(ev, onGesture, { passive: true }));
+      events.forEach((ev) =>
+        window.addEventListener(ev, onGesture, { passive: true })
+      );
     }
   }, []);
 
@@ -216,11 +224,11 @@ export function SiteAmbientPlayer() {
           {[0, 1, 2, 3, 4].map((i) => (
             <span
               key={i}
-              className="eq-bar w-[2px] rounded-full bg-gradient-to-t from-[#FF5F21] to-[#7CC2D8]"
+              className="eq-bar-slow w-[2px] rounded-full bg-gradient-to-t from-[#FF5F21] to-[#7CC2D8]"
               style={{
                 height: "10px",
-                animationDelay: `${i * 140}ms`,
-                animationDuration: `${520 + i * 130}ms`,
+                animationDelay: `${i * 260}ms`,
+                animationDuration: `${1900 + i * 180}ms`,
                 animationPlayState: playing ? "running" : "paused",
                 opacity: playing ? 1 : 0.45,
               }}

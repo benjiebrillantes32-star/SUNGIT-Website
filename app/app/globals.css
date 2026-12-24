@@ -87,27 +87,6 @@
   letter-spacing: -0.02em;
 }
 
-@keyframes sungitTitleGlow {
-  0%, 100% {
-    filter: drop-shadow(0 0 6px rgba(255, 95, 33, 0.28)) drop-shadow(0 0 14px rgba(83, 157, 182, 0.14));
-  }
-  50% {
-    filter: drop-shadow(0 0 10px rgba(255, 95, 33, 0.5)) drop-shadow(0 0 22px rgba(255, 138, 76, 0.25));
-  }
-}
-
-.title-glow {
-  animation: sungitTitleGlow 3.6s ease-in-out infinite;
-  will-change: filter;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .title-glow {
-    animation: none;
-    filter: drop-shadow(0 0 8px rgba(255, 95, 33, 0.35));
-  }
-}
-
 @keyframes sungitAuraPulse {
   0%, 100% { opacity: 0.35; transform: scale(0.98); }
   50% { opacity: 0.85; transform: scale(1.03); }
@@ -134,37 +113,38 @@
   will-change: filter;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .title-glow-aura { animation: none; opacity: 0.6; }
-  .title-glow-text {
-    animation: none;
-    filter: drop-shadow(0 0 6px rgba(255, 95, 33, 0.55));
-  }
-}
-
 @keyframes sungitMusicScan {
   0% { transform: translateX(-100%); }
   50% { transform: translateX(300%); }
   100% { transform: translateX(-100%); }
 }
-.music-scan { animation: sungitMusicScan 2.8s ease-in-out infinite; }
 
-@keyframes sungitEqBar {
-  0% { transform: scaleY(0.2); }
-  10% { transform: scaleY(0.85); }
-  20% { transform: scaleY(0.3); }
-  32% { transform: scaleY(1); }
-  44% { transform: scaleY(0.5); }
-  56% { transform: scaleY(0.8); }
-  68% { transform: scaleY(0.25); }
-  80% { transform: scaleY(0.95); }
-  90% { transform: scaleY(0.45); }
-  100% { transform: scaleY(0.2); }
+.music-scan {
+  animation: sungitMusicScan 2.8s ease-in-out infinite;
 }
 
-.eq-bar {
+@keyframes sungitEqBarSlow {
+  0% { transform: scaleY(0.35); }
+  18% { transform: scaleY(0.85); }
+  35% { transform: scaleY(0.5); }
+  52% { transform: scaleY(1); }
+  68% { transform: scaleY(0.6); }
+  84% { transform: scaleY(0.9); }
+  100% { transform: scaleY(0.35); }
+}
+
+.eq-bar-slow {
   transform-origin: bottom;
-  animation-name: sungitEqBar;
-  animation-timing-function: ease-in-out;
+  animation-name: sungitEqBarSlow;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
   animation-iteration-count: infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title-glow-aura,
+  .title-glow-text,
+  .music-scan,
+  .eq-bar-slow {
+    animation: none;
+  }
 }
