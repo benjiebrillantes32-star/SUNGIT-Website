@@ -218,7 +218,7 @@ export function SiteAmbientPlayer() {
         type="button"
         onClick={handleTap}
         aria-label="Ambient music"
-        className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-[#0E1118]/90 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#DCE3EE] shadow-[0_6px_20px_rgba(0,0,0,0.45)] backdrop-blur-md transition hover:border-[#539DB6]/50 hover:text-white active:scale-95"
+        className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-transparent px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#DCE3EE] backdrop-blur-md transition hover:border-[#539DB6]/70 hover:text-white active:scale-95"
       >
         <span className="flex h-3.5 items-end gap-[2px]" aria-hidden="true">
           {[0, 1, 2, 3, 4].map((i) => (
