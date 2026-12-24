@@ -148,3 +148,23 @@
   100% { transform: translateX(-100%); }
 }
 .music-scan { animation: sungitMusicScan 2.8s ease-in-out infinite; }
+
+@keyframes sungitEqBar {
+  0% { transform: scaleY(0.2); }
+  10% { transform: scaleY(0.85); }
+  20% { transform: scaleY(0.3); }
+  32% { transform: scaleY(1); }
+  44% { transform: scaleY(0.5); }
+  56% { transform: scaleY(0.8); }
+  68% { transform: scaleY(0.25); }
+  80% { transform: scaleY(0.95); }
+  90% { transform: scaleY(0.45); }
+  100% { transform: scaleY(0.2); }
+}
+
+.eq-bar {
+  transform-origin: bottom;
+  animation-name: sungitEqBar;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}

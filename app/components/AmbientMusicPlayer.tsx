@@ -205,29 +205,29 @@ export function SiteAmbientPlayer() {
   if (hidden) return null;
 
   return (
-    <div className="fixed bottom-4 right-3 z-50">
+    <div className="fixed bottom-3 right-2.5 z-50">
       <button
         type="button"
         onClick={handleTap}
         aria-label="Ambient music"
-        className="inline-flex items-center gap-2 rounded-md border border-white/15 bg-[#0E1118]/90 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#DCE3EE] shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-md transition hover:border-[#539DB6]/50 hover:text-white active:scale-95"
+        className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-[#0E1118]/90 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#DCE3EE] shadow-[0_6px_20px_rgba(0,0,0,0.45)] backdrop-blur-md transition hover:border-[#539DB6]/50 hover:text-white active:scale-95"
       >
-        <span className="flex h-4 items-end gap-[2px]" aria-hidden="true">
-          {[0, 1, 2, 3].map((i) => (
+        <span className="flex h-3.5 items-end gap-[2px]" aria-hidden="true">
+          {[0, 1, 2, 3, 4].map((i) => (
             <span
               key={i}
               className="eq-bar w-[2px] rounded-full bg-gradient-to-t from-[#FF5F21] to-[#7CC2D8]"
               style={{
-                height: `${6 + (i % 3) * 3}px`,
-                animationDelay: `${i * 130}ms`,
-                animationDuration: `${760 + i * 90}ms`,
+                height: "10px",
+                animationDelay: `${i * 140}ms`,
+                animationDuration: `${520 + i * 130}ms`,
                 animationPlayState: playing ? "running" : "paused",
                 opacity: playing ? 1 : 0.45,
               }}
             />
           ))}
         </span>
-        <Music2 className="h-3.5 w-3.5 text-[#FFB38A]" />
+        <Music2 className="h-3 w-3 text-[#FFB38A]" />
         <span>{playing ? "Play Music" : "Tap to Play"}</span>
       </button>
     </div>
