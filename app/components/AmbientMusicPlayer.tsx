@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Music2, Volume2, VolumeX } from "lucide-react";
+import { Music2 } from "lucide-react";
 
 const midiToFreq = (midi: number) => 440 * Math.pow(2, (midi - 69) / 12);
 
@@ -16,15 +16,12 @@ const PLUCK_SCALE = [62, 65, 67, 69, 72, 74, 77];
 
 export function SiteAmbientPlayer() {
   const [playing, setPlaying] = useState(false);
-  const [volume, setVolume] = useState(0.55);
   const [hidden, setHidden] = useState(false);
 
   const ctxRef = useRef<AudioContext | null>(null);
-  const masterRef = useRef<GainNode | null>(null);
   const timersRef = useRef<number[]>([]);
   const chordIndexRef = useRef(0);
   const playingRef = useRef(false);
-  const volumeRef = useRef(0.55);
   const pluckCounterRef = useRef(0);
   const startedRef = useRef(false);
 
@@ -46,20 +43,21 @@ export function SiteAmbientPlayer() {
     ctxRef.current = ctx;
 
     const master = ctx.createGain();
-    master.gain.value = volumeRef.current * 0.9;
-    masterRef.current = master;
+    master.gain.value = 1.0;
 
     const comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -18;
-    comp.knee.value = 20;
-    comp.ratio.value = 4;
+    comp.threshold.value = -12;
+    comp.knee.value = 18;
+    comp.ratio.value = 6;
+    comp.attack.value = 0.01;
+    comp.release.value = 0.25;
     master.connect(comp);
     comp.connect(ctx.destination);
 
     const delay = ctx.createDelay(1.0);
     delay.delayTime.value = 0.42;
     const feedback = ctx.createGain();
-    feedback.gain.value = 0.32;
+    feedback.gain.value = 0.34;
     const delayFilter = ctx.createBiquadFilter();
     delayFilter.type = "lowpass";
     delayFilter.frequency.value = 1800;
@@ -69,7 +67,7 @@ export function SiteAmbientPlayer() {
     delayFilter.connect(master);
 
     const padGain = ctx.createGain();
-    padGain.gain.value = 0.9;
+    padGain.gain.value = 1.0;
     padGain.connect(master);
 
     const scheduleChord = (index: number) => {
@@ -82,13 +80,13 @@ export function SiteAmbientPlayer() {
         const freq = midiToFreq(midi);
         const filter = ctx.createBiquadFilter();
         filter.type = "lowpass";
-        filter.frequency.value = 820;
+        filter.frequency.value = 850;
         filter.Q.value = 0.6;
 
         const g = ctx.createGain();
         g.gain.setValueAtTime(0.0001, now);
-        g.gain.exponentialRampToValueAtTime(0.038, now + 2.4);
-        g.gain.setValueAtTime(0.038, now + dur - 2.6);
+        g.gain.exponentialRampToValueAtTime(0.075, now + 2.2);
+        g.gain.setValueAtTime(0.075, now + dur - 2.4);
         g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
         const o1 = ctx.createOscillator();
@@ -118,8 +116,8 @@ export function SiteAmbientPlayer() {
 
       const sg = ctx.createGain();
       sg.gain.setValueAtTime(0.0001, now);
-      sg.gain.exponentialRampToValueAtTime(0.05, now + 1.8);
-      sg.gain.setValueAtTime(0.05, now + dur - 2.2);
+      sg.gain.exponentialRampToValueAtTime(0.09, now + 1.6);
+      sg.gain.setValueAtTime(0.09, now + dur - 2.0);
       sg.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
       sub.connect(sg);
@@ -152,7 +150,7 @@ export function SiteAmbientPlayer() {
 
       const g = ctx.createGain();
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.exponentialRampToValueAtTime(0.045, now + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.085, now + 0.03);
       g.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
 
       o.connect(g);
@@ -160,7 +158,7 @@ export function SiteAmbientPlayer() {
       g.connect(master);
       o.start(now);
       o.stop(now + 2.3);
-    }, 1400);
+    }, 1300);
     timersRef.current.push(pluckTimer);
 
     playingRef.current = true;
@@ -187,13 +185,6 @@ export function SiteAmbientPlayer() {
   useEffect(() => {
     if (startedRef.current || hidden) return;
     startedRef.current = true;
-    try {
-      const saved = Number(window.localStorage.getItem("sungit_music_volume"));
-      if (Number.isFinite(saved) && saved >= 0 && saved <= 1) {
-        volumeRef.current = saved;
-        setVolume(saved);
-      }
-    } catch {}
     startSynth();
     return () => {
       timersRef.current.forEach((id) => window.clearInterval(id));
@@ -202,54 +193,43 @@ export function SiteAmbientPlayer() {
     };
   }, [startSynth, hidden]);
 
-  useEffect(() => {
-    volumeRef.current = volume;
-    if (masterRef.current && ctxRef.current) {
-      masterRef.current.gain.setTargetAtTime(volume * 0.9, ctxRef.current.currentTime, 0.15);
+  const handleTap = () => {
+    if (ctxRef.current && ctxRef.current.state === "suspended") {
+      ctxRef.current.resume().catch(() => {});
     }
-  }, [volume]);
+    if (!playingRef.current) {
+      startSynth();
+    }
+  };
 
   if (hidden) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-3 z-50 flex justify-center px-3">
-      <div className="pointer-events-auto w-full max-w-md rounded-2xl border border-white/10 bg-[#10131C]/95 px-3 py-2.5 shadow-[0_12px_40px_rgba(0,0,0,0.6)] backdrop-blur-xl">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary">
-            <Music2 className="h-5 w-5" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-white">Sungit Ambient</p>
-            <p className="truncate text-[11px] text-[#9AA3B2]">
-              {playing ? "Now playing · Live synth" : "Tap anywhere to start audio"}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              if (volume > 0) setVolume(0);
-              else setVolume(0.55);
-            }}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-[#9AA3B2] transition hover:text-white"
-          >
-            {volume > 0 ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-          </button>
-        </div>
-        <div className="mt-2 flex items-center gap-2">
-          <input
-            type="range"
-            min={0}
-            max={1}
-            step={0.01}
-            value={volume}
-            onChange={(e) => setVolume(Number(e.target.value))}
-            className="h-1.5 w-full cursor-pointer accent-[#FF5F21]"
-          />
-        </div>
-        <div className="mt-2 h-0.5 overflow-hidden rounded-full bg-white/10">
-          <div className="music-scan h-full w-1/3 rounded-full bg-gradient-to-r from-[#FF5F21] via-[#FF8A4C] to-[#539DB6]" />
-        </div>
-      </div>
+    <div className="fixed bottom-4 right-3 z-50">
+      <button
+        type="button"
+        onClick={handleTap}
+        aria-label="Ambient music"
+        className="inline-flex items-center gap-2 rounded-md border border-white/15 bg-[#0E1118]/90 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#DCE3EE] shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-md transition hover:border-[#539DB6]/50 hover:text-white active:scale-95"
+      >
+        <span className="flex h-4 items-end gap-[2px]" aria-hidden="true">
+          {[0, 1, 2, 3].map((i) => (
+            <span
+              key={i}
+              className="eq-bar w-[2px] rounded-full bg-gradient-to-t from-[#FF5F21] to-[#7CC2D8]"
+              style={{
+                height: `${6 + (i % 3) * 3}px`,
+                animationDelay: `${i * 130}ms`,
+                animationDuration: `${760 + i * 90}ms`,
+                animationPlayState: playing ? "running" : "paused",
+                opacity: playing ? 1 : 0.45,
+              }}
+            />
+          ))}
+        </span>
+        <Music2 className="h-3.5 w-3.5 text-[#FFB38A]" />
+        <span>{playing ? "Play Music" : "Tap to Play"}</span>
+      </button>
     </div>
   );
 }
