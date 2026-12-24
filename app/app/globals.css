@@ -141,3 +141,10 @@
     filter: drop-shadow(0 0 6px rgba(255, 95, 33, 0.55));
   }
 }
+
+@keyframes sungitMusicScan {
+  0% { transform: translateX(-100%); }
+  50% { transform: translateX(300%); }
+  100% { transform: translateX(-100%); }
+}
+.music-scan { animation: sungitMusicScan 2.8s ease-in-out infinite; }
