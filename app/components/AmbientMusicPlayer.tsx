@@ -1,10 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
 import { Music2, Volume2, VolumeX } from "lucide-react";
-
-const LS_VOL = "sungit_music_volume";
 
 const midiToFreq = (midi: number) => 440 * Math.pow(2, (midi - 69) / 12);
 
@@ -17,9 +14,10 @@ const CHORDS: number[][] = [
 
 const PLUCK_SCALE = [62, 65, 67, 69, 72, 74, 77];
 
-function AmbientMusicPlayer() {
+export function SiteAmbientPlayer() {
   const [playing, setPlaying] = useState(false);
   const [volume, setVolume] = useState(0.55);
+  const [hidden, setHidden] = useState(false);
 
   const ctxRef = useRef<AudioContext | null>(null);
   const masterRef = useRef<GainNode | null>(null);
@@ -28,27 +26,16 @@ function AmbientMusicPlayer() {
   const playingRef = useRef(false);
   const volumeRef = useRef(0.55);
   const pluckCounterRef = useRef(0);
-  const initializedRef = useRef(false);
+  const startedRef = useRef(false);
 
-  const stopSynth = useCallback(() => {
-    playingRef.current = false;
-    timersRef.current.forEach((id) => window.clearInterval(id));
-    timersRef.current = [];
-
-    const ctx = ctxRef.current;
-    ctxRef.current = null;
-    masterRef.current = null;
-    if (ctx) {
-      ctx.close().catch(() => {
-        /* ignore */
-      });
+  useEffect(() => {
+    if (window.location.pathname.startsWith("/admin")) {
+      setHidden(true);
     }
-    setPlaying(false);
   }, []);
 
   const startSynth = useCallback(() => {
     if (playingRef.current) return;
-
     const AudioCtor =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext?: typeof AudioContext })
@@ -66,8 +53,6 @@ function AmbientMusicPlayer() {
     comp.threshold.value = -18;
     comp.knee.value = 20;
     comp.ratio.value = 4;
-    comp.attack.value = 0.02;
-    comp.release.value = 0.3;
     master.connect(comp);
     comp.connect(ctx.destination);
 
@@ -157,8 +142,7 @@ function AmbientMusicPlayer() {
       pluckCounterRef.current += 1;
       if (pluckCounterRef.current % 3 === 0) return;
 
-      const midi =
-        PLUCK_SCALE[Math.floor(Math.random() * PLUCK_SCALE.length)];
+      const midi = PLUCK_SCALE[Math.floor(Math.random() * PLUCK_SCALE.length)];
       const freq = midiToFreq(midi);
       const now = ctx.currentTime + 0.02;
 
@@ -179,157 +163,78 @@ function AmbientMusicPlayer() {
     }, 1400);
     timersRef.current.push(pluckTimer);
 
-    const noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
-    const data = noiseBuffer.getChannelData(0);
-    for (let i = 0; i < data.length; i++) {
-      data[i] = Math.random() * 2 - 1;
-    }
-    const noise = ctx.createBufferSource();
-    noise.buffer = noiseBuffer;
-    noise.loop = true;
-
-    const nf = ctx.createBiquadFilter();
-    nf.type = "lowpass";
-    nf.frequency.value = 500;
-
-    const ng = ctx.createGain();
-    ng.gain.value = 0.012;
-
-    noise.connect(nf);
-    nf.connect(ng);
-    ng.connect(master);
-    noise.start();
-
     playingRef.current = true;
     setPlaying(true);
 
-    // Try to start immediately; if blocked, resume on first gesture.
     const tryResume = () => {
       if (!ctxRef.current) return;
       if (ctxRef.current.state === "suspended") {
-        ctxRef.current.resume().catch(() => {
-          /* ignore */
-        });
+        ctxRef.current.resume().catch(() => {});
       }
     };
-
     tryResume();
+
     if (ctx.state !== "running") {
-      const events: Array<keyof WindowEventMap> = [
-        "pointerdown",
-        "touchstart",
-        "keydown",
-        "scroll",
-        "click",
-      ];
+      const events = ["pointerdown", "touchstart", "keydown", "scroll", "click"] as const;
       const onGesture = () => {
         tryResume();
-        events.forEach((ev) =>
-          window.removeEventListener(ev, onGesture)
-        );
+        events.forEach((ev) => window.removeEventListener(ev, onGesture));
       };
-      events.forEach((ev) =>
-        window.addEventListener(ev, onGesture, { passive: true })
-      );
+      events.forEach((ev) => window.addEventListener(ev, onGesture, { passive: true }));
     }
   }, []);
 
   useEffect(() => {
-    if (initializedRef.current) return;
-    initializedRef.current = true;
-
+    if (startedRef.current || hidden) return;
+    startedRef.current = true;
     try {
-      const savedVol = Number(window.localStorage.getItem(LS_VOL));
-      if (Number.isFinite(savedVol) && savedVol >= 0 && savedVol <= 1) {
-        volumeRef.current = savedVol;
-        setVolume(savedVol);
+      const saved = Number(window.localStorage.getItem("sungit_music_volume"));
+      if (Number.isFinite(saved) && saved >= 0 && saved <= 1) {
+        volumeRef.current = saved;
+        setVolume(saved);
       }
-    } catch {
-      /* ignore */
-    }
-
-    // Attempt autoplay directly on mount
+    } catch {}
     startSynth();
-
     return () => {
-      stopSynth();
+      timersRef.current.forEach((id) => window.clearInterval(id));
+      timersRef.current = [];
+      ctxRef.current?.close().catch(() => {});
     };
-  }, [startSynth, stopSynth]);
+  }, [startSynth, hidden]);
 
   useEffect(() => {
     volumeRef.current = volume;
     if (masterRef.current && ctxRef.current) {
-      const target = volume * 0.9;
-      masterRef.current.gain.setTargetAtTime(
-        target,
-        ctxRef.current.currentTime,
-        0.15
-      );
-    }
-    try {
-      window.localStorage.setItem(LS_VOL, String(volume));
-    } catch {
-      /* ignore */
+      masterRef.current.gain.setTargetAtTime(volume * 0.9, ctxRef.current.currentTime, 0.15);
     }
   }, [volume]);
 
-  const toggleVolume = () => {
-    if (volume > 0) {
-      volumeRef.current = 0;
-      setVolume(0);
-    } else {
-      volumeRef.current = 0.55;
-      setVolume(0.55);
-    }
-  };
+  if (hidden) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-3 z-40 flex justify-center px-3">
-      <div className="pointer-events-auto w-full max-w-md rounded-2xl border border-white/10 bg-[#10131C]/90 px-3 py-2.5 shadow-[0_12px_40px_rgba(0,0,0,0.5)] backdrop-blur-xl">
+    <div className="pointer-events-none fixed inset-x-0 bottom-3 z-50 flex justify-center px-3">
+      <div className="pointer-events-auto w-full max-w-md rounded-2xl border border-white/10 bg-[#10131C]/95 px-3 py-2.5 shadow-[0_12px_40px_rgba(0,0,0,0.6)] backdrop-blur-xl">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary">
             <Music2 className="h-5 w-5" />
           </div>
-
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-white">
-              Sungit Ambient
-            </p>
+            <p className="truncate text-sm font-semibold text-white">Sungit Ambient</p>
             <p className="truncate text-[11px] text-[#9AA3B2]">
-              {playing ? "Now playing · Live synth" : "Loading audio…"}
+              {playing ? "Now playing · Live synth" : "Tap anywhere to start audio"}
             </p>
           </div>
-
-          <div className="flex h-6 items-end gap-[3px]" aria-hidden="true">
-            {[0, 1, 2, 3].map((i) => (
-              <span
-                key={i}
-                className="eq-bar w-[3px] rounded-full bg-gradient-to-t from-[#FF5F21] to-[#7CC2D8]"
-                style={{
-                  height: `${10 + (i % 3) * 4}px`,
-                  animationDelay: `${i * 140}ms`,
-                  animationDuration: `${760 + i * 90}ms`,
-                  animationPlayState: playing ? "running" : "paused",
-                  opacity: playing ? 1 : 0.4,
-                }}
-              />
-            ))}
-          </div>
-
           <button
             type="button"
-            onClick={toggleVolume}
-            aria-label={volume > 0 ? "Mute music" : "Unmute music"}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-[#9AA3B2] transition hover:border-[#539DB6]/40 hover:text-white"
+            onClick={() => {
+              if (volume > 0) setVolume(0);
+              else setVolume(0.55);
+            }}
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-[#9AA3B2] transition hover:text-white"
           >
-            {volume > 0 ? (
-              <Volume2 className="h-4 w-4" />
-            ) : (
-              <VolumeX className="h-4 w-4" />
-            )}
+            {volume > 0 ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
           </button>
         </div>
-
         <div className="mt-2 flex items-center gap-2">
           <input
             type="range"
@@ -338,25 +243,13 @@ function AmbientMusicPlayer() {
             step={0.01}
             value={volume}
             onChange={(e) => setVolume(Number(e.target.value))}
-            aria-label="Music volume"
             className="h-1.5 w-full cursor-pointer accent-[#FF5F21]"
           />
         </div>
-
         <div className="mt-2 h-0.5 overflow-hidden rounded-full bg-white/10">
-          <div
-            className={`music-scan h-full w-1/3 rounded-full bg-gradient-to-r from-[#FF5F21] via-[#FF8A4C] to-[#539DB6] ${
-              playing ? "" : "opacity-40"
-            }`}
-          />
+          <div className="music-scan h-full w-1/3 rounded-full bg-gradient-to-r from-[#FF5F21] via-[#FF8A4C] to-[#539DB6]" />
         </div>
       </div>
     </div>
   );
-}
-
-export function SiteAmbientPlayer() {
-  const pathname = usePathname();
-  if (pathname?.startsWith("/admin")) return null;
-  return <AmbientMusicPlayer />;
 }
